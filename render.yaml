@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: clinica-agendamentos-api
+    runtime: docker
+    dockerfilePath: ./ClinicaAgendamentos.Api/Dockerfile
+    plan: free
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__Issuer
+        value: ClinicaAgendamentos
+      - key: Jwt__Audience
+        value: ClinicaAgendamentos.Client
+      - key: Jwt__Key
+        sync: false
+      - key: Jwt__AccessTokenExpiresMinutes
+        value: 60
+      - key: Jwt__RefreshTokenExpiresDays
+        value: 7

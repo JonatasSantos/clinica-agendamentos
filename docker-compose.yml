@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: clinica-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clinica_agendamentos
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  api:
+    build:
+      context: .
+      dockerfile: ClinicaAgendamentos.Api/Dockerfile
+    container_name: clinica-api
+    depends_on:
+      - postgres
+    environment:
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=clinica_agendamentos;Username=postgres;Password=postgres
+      Jwt__Issuer: ClinicaAgendamentos
+      Jwt__Audience: ClinicaAgendamentos.Client
+      Jwt__Key: super-secret-development-key-change-this
+      Jwt__AccessTokenExpiresMinutes: 60
+      Jwt__RefreshTokenExpiresDays: 7
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "8080:8080"
+    volumes:
+      - api_logs:/app/logs
+
+volumes:
+  postgres_data:
+  api_logs:
